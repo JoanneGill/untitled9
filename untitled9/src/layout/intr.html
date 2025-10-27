@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- head 中 -->
+    <link rel="stylesheet" href="css/materialize.min.css">
+
+
+    <title>环境设置</title>
+</head>
+<body style="padding: 20px">
+
+<div class="card-panel">
+    <span class="blue-text text-darken-2" id="service">运行模式</span>
+</div>
+<div>
+    <div>运行模式</div>
+    <p>
+        <label>
+            <input name="radio1" class="with-gap" type="radio" checked id="agent" />
+            <span>代理模式</span>
+        </label>
+
+        <label>
+            <input name="radio1" class="with-gap" type="radio" id="accModel" />
+            <span>无障碍</span>
+        </label>
+
+    </p>
+</div>
+
+<div class="ui-form-item ui-form-item-switch ui-border-b">
+    <p>
+        服务状态
+    </p>
+    <div class="switch">
+        <label>
+            关闭
+            <input type="checkbox" id="serviceOk">
+            <span class="lever"></span>
+            开启
+        </label>
+    </div>
+</div>
+<br/>
+
+<div class="" style="padding: 5px">
+    <a class="waves-effect waves-light btn" onclick="openEnv()">启动环境</a>
+</div>
+
+
+<div class="switch">
+    <p>
+        悬浮窗权限
+    </p>
+    <label>
+        关闭
+        <input type="checkbox" id="floatView">
+        <span class="lever"></span>
+        开启
+    </label>
+</div>
+<br/>
+<div class="" style="padding: 5px">
+    <a class="waves-effect waves-light btn" onclick="floatViewPermission()">开启悬浮窗权限</a>
+</div>
+<div>----------------打开app初始化---------------</div>
+<div class="row">
+    <div class="col s3">
+        <button class="btn waves-effect waves-light" type="button" name="action" onclick="javascript:window.ec.call('startApp','com.xingin.xhs')">小红书初始化
+        </button>
+    </div>
+</div>
+
+
+
+
+<!-- body 最后 -->
+<script src="htmljs/jquery.min.js"></script>
+<script src="htmljs/materialize.min.js"></script>
+
+
+</body>
+
+
+<script>
+    function openEnv() {
+        window.ec.setECSystemConfig({
+            "log_float_window":"是",
+        });
+        window.ec.saveConfig("agentOrAcc", $("#agent").prop("checked")+'');
+        let agent = window.ec.getConfig("agentOrAcc")+'';
+        // window.ec.toast(agent);
+        if (agent === "true") {
+            $("#agent").attr("checked", "checked");
+
+            window.ec.call('activeSelf',null)
+
+            if(window.ec.setRunningMode(1)){
+                window.ec.toast("代理启动成功");
+            }
+            else {
+                window.ec.toast("代理模式启动失败,请检查配置");
+            }
+        }
+        else {
+            $('#accModel').attr("checked", "checked");
+            if(window.ec.setRunningMode(2)){
+                window.ec.toast("无障碍模式");
+            }
+            else {
+                window.ec.toast("无障碍模式启动失败,请检查配置");
+            }
+        }
+
+        // window.ec.toast(acc);
+        let serviceMode = window.ec.isAccMode() ? "无障碍服务" : window.ec.isAgentMode() ? "代理服务": "错误";
+        window.ec.toast("环境:"+serviceMode);
+        let ok =  window.ec.startEnv()
+        if (ok) {
+            window.ec.toast("环境启动成功:"+ok);
+        } else {
+            window.ec.toast("环境启动失败,请检查配置");
+        }
+
+        $("#service").text("运行模式: " + serviceMode);
+        $("#serviceOk").prop("checked",ok);
+
+    }
+
+    function floatViewPermission() {
+        var r = window.ec.requestFloatViewPermission(100);
+        $("#floatView").prop("checked", r);
+        window.ec.toast("开启选浮窗权限:" + r);
+    }
+
+
+</script>
+
+</html>
